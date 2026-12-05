@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Russian 3D Car Simulator</string>
+    <string name="title_activity_main">Russian 3D Car Simulator</string>
+    <string name="package_name">com.russian3d.carsimulator</string>
+    <string name="custom_url_scheme">com.russian3d.carsimulator</string>
+</resources>

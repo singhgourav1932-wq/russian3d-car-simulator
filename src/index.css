@@ -1,0 +1,103 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: #0a1120;
+  overflow: hidden;
+  font-family: "Russo One", system-ui, sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none;
+}
+
+canvas {
+  display: block;
+}
+
+.font-display {
+  font-family: "Russo One", "Arial Black", sans-serif;
+}
+
+/* ---------- reusable ui kit ---------- */
+.panel {
+  @apply rounded-2xl border border-slate-500/25 bg-[#0d1526]/80 shadow-[0_8px_24px_rgba(0,0,0,0.4)] backdrop-blur-md;
+}
+.btn-primary {
+  @apply pointer-events-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-b from-red-500 to-red-700 px-6 py-3.5 text-lg tracking-wider text-white shadow-[0_6px_0_#7f1d1d,0_12px_24px_rgba(0,0,0,0.45)] transition-all hover:brightness-110 active:translate-y-1 active:shadow-[0_2px_0_#7f1d1d];
+  font-family: "Russo One", "Arial Black", sans-serif;
+}
+.btn-ghost {
+  @apply pointer-events-auto inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-500/40 bg-slate-800/70 px-5 py-3 text-sm tracking-wider text-slate-200 transition-all hover:bg-slate-700/70 active:translate-y-0.5;
+  font-family: "Russo One", "Arial Black", sans-serif;
+}
+.btn-icon {
+  @apply pointer-events-auto inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-500/40 bg-slate-800/70 text-slate-200 backdrop-blur transition-all hover:bg-slate-700/80 active:scale-90;
+}
+.touch-btn {
+  @apply pointer-events-auto flex h-16 w-16 items-center justify-center rounded-full border border-slate-400/30 bg-slate-800/55 text-slate-100 backdrop-blur-md transition-colors active:bg-red-500/60;
+}
+.kbd {
+  @apply inline-flex h-6 min-w-6 items-center justify-center gap-0.5 rounded-md border border-slate-600 bg-slate-800/80 px-1.5 text-slate-300;
+}
+
+/* ---------- animations ---------- */
+@keyframes pop-in {
+  0% { transform: scale(0.4); opacity: 0; }
+  60% { transform: scale(1.12); }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes cd-pop {
+  0% { transform: scale(2.4); opacity: 0; }
+  22% { transform: scale(1); opacity: 1; }
+  78% { opacity: 1; }
+  100% { transform: scale(0.85); opacity: 0; }
+}
+@keyframes float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+@keyframes glow-pulse {
+  0%, 100% { filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.45)); }
+  50% { filter: drop-shadow(0 0 28px rgba(239, 68, 68, 0.9)); }
+}
+@keyframes rise-in {
+  from { transform: translateY(18px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes shake-x {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(3px); }
+}
+@keyframes blink-best {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+.anim-pop { animation: pop-in 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.anim-cd { animation: cd-pop 0.72s ease-out both; }
+.anim-float { animation: float-y 3.2s ease-in-out infinite; }
+.anim-glow { animation: glow-pulse 2.2s ease-in-out infinite; }
+.anim-rise { animation: rise-in 0.35s ease-out both; }
+.anim-shake { animation: shake-x 0.4s ease-in-out; }
+.anim-blink { animation: blink-best 1.2s ease-in-out infinite; }
+
+.text-glow-red {
+  text-shadow: 0 0 18px rgba(239, 68, 68, 0.65), 0 4px 0 rgba(0, 0, 0, 0.45);
+}
+.text-glow-white {
+  text-shadow: 0 0 14px rgba(148, 197, 255, 0.5), 0 3px 0 rgba(0, 0, 0, 0.5);
+}
