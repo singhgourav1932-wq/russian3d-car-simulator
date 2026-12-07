@@ -3,6 +3,8 @@ import {
   Sprite,
   CAR_DIMS,
   CarKind,
+  WheelStyle,
+  SpoilerStyle,
   carSprite,
   treeSprite,
   signSprite,
@@ -234,6 +236,10 @@ export class Engine {
   }
 
   /* ---------------------------- public API ---------------------------- */
+
+  setPlayerCar(kind: CarKind, color: string, wheelStyle: WheelStyle = "standard", spoilerStyle: SpoilerStyle = "normal") {
+    this.sprPlayer = carSprite(kind, color, wheelStyle, spoilerStyle);
+  }
 
   start(quick = false) {
     this.audio.unlock();
