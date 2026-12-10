@@ -1,4 +1,4 @@
-package com.russian3d.carsimulator;
+package com.ultimaterussian.carsimulator;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;
