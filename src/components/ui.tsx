@@ -1,3 +1,4 @@
+import type { CarKind, WheelStyle, SpoilerStyle } from "../game/sprites";
 import React from "react";
 import {
   Play,
@@ -62,11 +63,13 @@ export function StartScreen({
   scores,
   isTouch,
   onStart,
+  onGarage,
 }: {
   best: number;
   scores: ScoreEntry[];
   isTouch: boolean;
   onStart: () => void;
+  onGarage: () => void;
 }) {
   return (
     <div className="absolute inset-0 overflow-y-auto">
@@ -100,6 +103,13 @@ export function StartScreen({
         >
           <Play size={24} className="fill-white" />
           GO!
+        </button>
+
+        <button
+          onClick={onGarage}
+          className="pointer-events-auto rounded-xl border border-amber-400/50 bg-slate-900/90 px-8 py-3 text-sm font-bold tracking-[0.25em] text-amber-300"
+        >
+          GARAGE
         </button>
 
         <div className="anim-rise flex flex-col items-center gap-1.5 text-[10px] text-slate-400 sm:text-xs">
@@ -136,6 +146,113 @@ export function StartScreen({
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+/* ------------------------------ garage screen ------------------------------ */
+export function Garage({
+  selectedColor, onSelectColor, carKind, onCarKind,
+  wheelStyle, onWheelStyle, spoilerStyle, onSpoilerStyle,
+  engineLevel, onEngineLevel, nitroLevel, onNitroLevel, onBack,
+}: {
+  selectedColor: string;
+  onSelectColor: (v: string) => void;
+  carKind: CarKind;
+  onCarKind: (v: CarKind) => void;
+  wheelStyle: WheelStyle;
+  onWheelStyle: (v: WheelStyle) => void;
+  spoilerStyle: SpoilerStyle;
+  onSpoilerStyle: (v: SpoilerStyle) => void;
+  engineLevel: number;
+  onEngineLevel: (v: number) => void;
+  nitroLevel: number;
+  onNitroLevel: (v: number) => void;
+  onBack: () => void;
+}) {
+  const colors = [
+    { name: "SPORT RED", value: "#d63b2f" },
+    { name: "OCEAN BLUE", value: "#2563eb" },
+    { name: "RACING GREEN", value: "#16a34a" },
+    { name: "GOLD", value: "#eab308" },
+    { name: "MIDNIGHT BLACK", value: "#252a34" },
+    { name: "PEARL WHITE", value: "#e5e7eb" },
+  ];
+  const section = "w-full max-w-md rounded-xl border border-slate-700 bg-slate-900/90 p-3";
+  const btn = (active: boolean) =>
+    "pointer-events-auto rounded-lg border px-2 py-3 text-xs font-black " +
+    (active ? "border-amber-300 bg-amber-300/20 text-amber-200" : "border-slate-600 bg-slate-800 text-white");
+
+  return (
+    <div className="absolute inset-0 flex flex-col items-center gap-4 overflow-y-auto bg-[#0a1120]/[.97] p-4 pb-8 text-white">
+      <h1 className="mt-3 text-3xl font-black tracking-widest text-amber-300">CAR GARAGE</h1>
+
+      <section className={section}>
+        <p className="mb-3 text-xs font-black text-slate-300">CAR MODEL</p>
+        <div className="grid grid-cols-3 gap-2">
+          {(["sedan", "niva", "truck"] as CarKind[]).map(v =>
+            <button key={v} onClick={() => onCarKind(v)} className={btn(carKind === v)}>{v.toUpperCase()}</button>
+          )}
+        </div>
+      </section>
+
+      <section className={section}>
+        <p className="mb-3 text-xs font-black text-slate-300">PAINT COLOUR</p>
+        <div className="grid grid-cols-3 gap-2">
+          {colors.map(c => (
+            <button key={c.value} onClick={() => onSelectColor(c.value)} className={btn(selectedColor === c.value)}>
+              <span className="mx-auto mb-2 block h-8 w-8 rounded-full border-2 border-white/40" style={{backgroundColor:c.value}} />
+              {c.name}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section className={section}>
+        <p className="mb-3 text-xs font-black text-slate-300">ALLOY WHEELS</p>
+        <div className="grid grid-cols-3 gap-2">
+          {([{v:"standard",n:"STANDARD"},{v:"sport",n:"SPORT"},{v:"premium",n:"PREMIUM"}] as {v:WheelStyle;n:string}[]).map(x =>
+            <button key={x.v} onClick={() => onWheelStyle(x.v)} className={btn(wheelStyle === x.v)}>{x.n}</button>
+          )}
+        </div>
+      </section>
+
+      <section className={section}>
+        <p className="mb-3 text-xs font-black text-slate-300">REAR SPOILER</p>
+        <div className="grid grid-cols-3 gap-2">
+          {([{v:"normal",n:"NORMAL"},{v:"racing",n:"RACING"},{v:"gt",n:"GT"}] as {v:SpoilerStyle;n:string}[]).map(x =>
+            <button key={x.v} onClick={() => onSpoilerStyle(x.v)} className={btn(spoilerStyle === x.v)}>{x.n}</button>
+          )}
+        </div>
+      </section>
+
+      <section className={section}>
+        <p className="mb-3 text-xs font-black text-slate-300">ENGINE UPGRADE — LEVEL {engineLevel}</p>
+        <div className="grid grid-cols-3 gap-2">
+          {[1,2,3].map(v =>
+            <button key={v} onClick={() => onEngineLevel(v)} className={btn(engineLevel === v)}>
+              LEVEL {v}{v === 2 ? " +8%" : v === 3 ? " +16%" : ""}
+            </button>
+          )}
+        </div>
+        <p className="mt-2 text-[10px] text-slate-400">Higher level increases driving speed.</p>
+      </section>
+
+      <section className={section}>
+        <p className="mb-3 text-xs font-black text-slate-300">NITRO UPGRADE — LEVEL {nitroLevel}</p>
+        <div className="grid grid-cols-3 gap-2">
+          {[1,2,3].map(v =>
+            <button key={v} onClick={() => onNitroLevel(v)} className={btn(nitroLevel === v)}>
+              LEVEL {v}{v === 2 ? " BOOST" : v === 3 ? " PRO" : ""}
+            </button>
+          )}
+        </div>
+        <p className="mt-2 text-[10px] text-slate-400">Stronger boost and faster recharge.</p>
+      </section>
+
+      <button onClick={onBack} className="pointer-events-auto mb-3 rounded-xl bg-red-600 px-12 py-3 font-black tracking-widest">
+        SAVE & BACK
+      </button>
     </div>
   );
 }

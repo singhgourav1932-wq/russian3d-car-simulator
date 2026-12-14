@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Engine, GameState, HudSnapshot } from "./game/engine";
+import type { CarKind, WheelStyle, SpoilerStyle } from "./game/sprites";
 import {
   ScoreEntry,
   loadScores,
@@ -10,7 +11,7 @@ import {
   loadMuted,
   saveMuted,
 } from "./game/storage";
-import { StartScreen, Hud, Countdown, PauseOverlay, GameOverOverlay, TouchControls } from "./components/ui";
+import { StartScreen, Garage, Hud, Countdown, PauseOverlay, GameOverOverlay, TouchControls } from "./components/ui";
 
 export default function App() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -24,6 +25,13 @@ export default function App() {
   const [saved, setSaved] = useState(false);
   const [name, setName] = useState(loadName);
   const [muted, setMuted] = useState(loadMuted());
+  const [showGarage, setShowGarage] = useState(false);
+  const [carKind, setCarKind] = useState<CarKind>(() => (localStorage.getItem("rt_car_kind") as CarKind) || "sedan");
+  const [wheelStyle, setWheelStyle] = useState<WheelStyle>(() => (localStorage.getItem("rt_wheel_style") as WheelStyle) || "standard");
+  const [spoilerStyle, setSpoilerStyle] = useState<SpoilerStyle>(() => (localStorage.getItem("rt_spoiler_style") as SpoilerStyle) || "normal");
+  const [playerColor, setPlayerColor] = useState(() => localStorage.getItem("rt_car_color") || "#d63b2f");
+  const [engineLevel, setEngineLevel] = useState<number>(() => Math.min(3, Math.max(1, Number(localStorage.getItem("rt_engine_level")) || 1)));
+  const [nitroLevel, setNitroLevel] = useState<number>(() => Math.min(3, Math.max(1, Number(localStorage.getItem("rt_nitro_level")) || 1)));
   const isTouch = useMemo(
     () => typeof window !== "undefined" && ("ontouchstart" in window || navigator.maxTouchPoints > 0),
     []
@@ -45,11 +53,24 @@ export default function App() {
     });
     eng.audio.applyMuted(loadMuted());
     engineRef.current = eng;
+    eng.setPlayerCar(carKind, playerColor, wheelStyle, spoilerStyle, engineLevel, nitroLevel);
     return () => {
       eng.destroy();
       engineRef.current = null;
     };
   }, []);
+
+  useEffect(() => {
+    engineRef.current?.setPlayerCar(carKind, playerColor, wheelStyle, spoilerStyle, engineLevel, nitroLevel);
+    try {
+      localStorage.setItem("rt_car_kind", carKind);
+      localStorage.setItem("rt_car_color", playerColor);
+      localStorage.setItem("rt_wheel_style", wheelStyle);
+      localStorage.setItem("rt_spoiler_style", spoilerStyle);
+      localStorage.setItem("rt_engine_level", String(engineLevel));
+      localStorage.setItem("rt_nitro_level", String(nitroLevel));
+    } catch {}
+  }, [carKind, playerColor, wheelStyle, spoilerStyle, engineLevel, nitroLevel]);
 
   const best = scores.length > 0 ? scores[0].score : 0;
   const isBest = over !== null && over.score > 0 && over.score > best;
@@ -96,8 +117,32 @@ export default function App() {
         <Hud hud={hud} muted={muted} onPause={() => engineRef.current?.togglePause()} onMute={handleMute} />
       )}
 
-      {state === "menu" && (
-        <StartScreen best={best} scores={scores} isTouch={isTouch} onStart={() => engineRef.current?.start(false)} />
+      {state === "menu" && !showGarage && (
+        <StartScreen
+          best={best}
+          scores={scores}
+          isTouch={isTouch}
+          onStart={() => engineRef.current?.start(false)}
+          onGarage={() => setShowGarage(true)}
+        />
+      )}
+
+      {state === "menu" && showGarage && (
+        <Garage
+          selectedColor={playerColor}
+          onSelectColor={setPlayerColor}
+          carKind={carKind}
+          onCarKind={setCarKind}
+          wheelStyle={wheelStyle}
+          onWheelStyle={setWheelStyle}
+          spoilerStyle={spoilerStyle}
+          onSpoilerStyle={setSpoilerStyle}
+          engineLevel={engineLevel}
+          onEngineLevel={setEngineLevel}
+          nitroLevel={nitroLevel}
+          onNitroLevel={setNitroLevel}
+          onBack={() => setShowGarage(false)}
+        />
       )}
 
       {cd !== null && <Countdown value={cd} />}

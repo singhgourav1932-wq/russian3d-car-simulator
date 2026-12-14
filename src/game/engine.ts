@@ -3,6 +3,8 @@ import {
   Sprite,
   CAR_DIMS,
   CarKind,
+  WheelStyle,
+  SpoilerStyle,
   carSprite,
   treeSprite,
   signSprite,
@@ -123,6 +125,7 @@ const RAMP_TIME = 95;
 const STEER_SPEED = 700;
 const STEER_ACCEL = 6000;
 const PLAYER_COLOR = "#d63b2f";
+
 const TRAFFIC_COLORS = ["#8d9bb0", "#b08d8d", "#8db09d", "#b0a58d", "#9d8db0", "#7a9aab"];
 const SIGN_VARIANTS = 3;
 
@@ -165,6 +168,8 @@ export class Engine {
   private player = { x: 0, vx: 0, angle: 0 };
   private input = { left: false, right: false, brake: false, accelerate: false, nitro: false };
   private nitroEnergy = 100;
+  private engineLevel = 1;
+  private nitroLevel = 1;
   private hornT = 0;
 
   private traffic: Traffic[] = [];
@@ -206,7 +211,8 @@ export class Engine {
   private sprGlowGold = glowSprite("255,214,110", 64);
   private sprGlowGreen = glowSprite("120,255,150", 48);
   private sprCone = coneSprite();
-  private sprPlayer = carSprite("player", PLAYER_COLOR);
+  private playerColor = PLAYER_COLOR;
+  private sprPlayer = carSprite("player", this.playerColor);
 
   constructor(canvas: HTMLCanvasElement, opts: EngineOpts) {
     this.canvas = canvas;
@@ -234,6 +240,21 @@ export class Engine {
   }
 
   /* ---------------------------- public API ---------------------------- */
+  setPlayerCar(
+    kind: CarKind,
+    color: string,
+    wheelStyle: WheelStyle = "standard",
+    spoilerStyle: SpoilerStyle = "normal",
+    engineLevel = 1,
+    nitroLevel = 1
+  ) {
+    this.playerColor = color;
+    this.engineLevel = Math.max(1, Math.min(3, engineLevel));
+    this.nitroLevel = Math.max(1, Math.min(3, nitroLevel));
+    this.sprPlayer = carSprite(kind, color, wheelStyle, spoilerStyle);
+  }
+
+
 
   start(quick = false) {
     this.audio.unlock();
@@ -283,6 +304,12 @@ export class Engine {
 
   setTouch(ctrl: "left" | "right" | "brake" | "accelerate" | "nitro", down: boolean) {
     this.input[ctrl] = down;
+  }
+
+  setPlayerColor(color: string) {
+    if (!/^#[0-9a-fA-F]{6}$/.test(color)) return;
+    this.playerColor = color;
+    this.sprPlayer = carSprite("player", color);
   }
 
   horn() {
@@ -453,6 +480,7 @@ export class Engine {
     this.elapsed += dt;
     const diff = clamp(this.elapsed / RAMP_TIME, 0, 1);
     let target = (BASE_SPEED + (MAX_SPEED - BASE_SPEED) * diff) * this.S;
+    target *= 1 + (this.engineLevel - 1) * 0.08;
     const center = this.roadCenter(this.distance);
     const off = Math.abs(this.player.x - center) > this.roadW / 2 - 10 * this.S;
     if (off) target *= 0.5;
@@ -462,11 +490,11 @@ export class Engine {
 
     const usingNitro = this.input.nitro && this.nitroEnergy > 0 && !this.input.brake;
     if (usingNitro) {
-      this.nitroEnergy = Math.max(0, this.nitroEnergy - 34 * dt);
-      target *= 1.55;
+      this.nitroEnergy = Math.max(0, this.nitroEnergy - (34 - (this.nitroLevel - 1) * 5) * dt);
+      target *= 1.55 + (this.nitroLevel - 1) * 0.15;
       if (Math.random() < dt * 90) this.nitroFlame();
     } else {
-      this.nitroEnergy = Math.min(100, this.nitroEnergy + 17 * dt);
+      this.nitroEnergy = Math.min(100, this.nitroEnergy + (17 + (this.nitroLevel - 1) * 3) * dt);
     }
 
     if (this.invT > 0) this.invT -= dt;
