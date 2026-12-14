@@ -171,7 +171,7 @@ export default function App() {
         />
       )}
 
-      {isTouch && (state === "playing" || state === "countdown" || state === "dying") && (
+      {(state === "playing" || state === "countdown" || state === "dying") && (
         <TouchControls onPress={touchPress} />
       )}
     </div>
