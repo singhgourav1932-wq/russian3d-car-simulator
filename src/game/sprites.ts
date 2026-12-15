@@ -65,14 +65,16 @@ function mulberry(seed: number) {
 /* ------------------------------ cars ------------------------------ */
 
 export type CarKind = "sedan" | "niva" | "truck";
+export type WheelStyle = "standard" | "sport" | "premium";
+export type SpoilerStyle = "normal" | "racing" | "gt";
 export const CAR_DIMS: Record<CarKind, { w: number; l: number }> = {
   sedan: { w: 42, l: 86 },
   niva: { w: 44, l: 76 },
   truck: { w: 46, l: 118 },
 };
 
-export function carSprite(kind: CarKind | "player", color: string): Sprite {
-  const key = `car:${kind}:${color}`;
+export function carSprite(kind: CarKind | "player", color: string, wheelStyle: WheelStyle = "standard", spoilerStyle: SpoilerStyle = "normal"): Sprite {
+  const key = `car:${kind}:${color}:${wheelStyle}:${spoilerStyle}`;
   const hit = cache.get(key);
   if (hit) return hit;
   const dims = kind === "player" ? { w: 44, l: 88 } : CAR_DIMS[kind as CarKind];
@@ -161,23 +163,39 @@ export function carSprite(kind: CarKind | "player", color: string): Sprite {
         rr(g, wx, wy, w * 0.14, l * 0.23, 3);
         g.fillStyle = "#05070b";
         g.fill();
-
         g.strokeStyle = "#64748b";
         g.lineWidth = 1;
         g.stroke();
 
-        g.fillStyle = "#94a3b8";
+        const centerX = wx + w * 0.07;
+        const centerY = wy + l * 0.115;
+        const radius = w * 0.045;
+
+        g.fillStyle = wheelStyle === "sport" ? "#202938" :
+          wheelStyle === "premium" ? "#d6a83e" : "#94a3b8";
         g.beginPath();
-        g.ellipse(wx + w * 0.07, wy + l * 0.115, w * 0.045, l * 0.075, 0, 0, Math.PI * 2);
+        g.arc(centerX, centerY, radius, 0, Math.PI * 2);
         g.fill();
 
-        g.strokeStyle = "#e2e8f0";
+        g.strokeStyle = wheelStyle === "sport" ? "#60a5fa" :
+          wheelStyle === "premium" ? "#fff0b0" : "#e2e8f0";
         g.lineWidth = 0.8;
-        g.stroke();
 
-        g.fillStyle = "#334155";
+        const spokes = wheelStyle === "standard" ? 5 :
+          wheelStyle === "sport" ? 6 : 8;
+
+        for (let i = 0; i < spokes; i++) {
+          const a = (Math.PI * 2 * i) / spokes;
+          g.beginPath();
+          g.moveTo(centerX, centerY);
+          g.lineTo(centerX + Math.cos(a) * radius * 0.85,
+                   centerY + Math.sin(a) * radius * 0.85);
+          g.stroke();
+        }
+
+        g.fillStyle = "#111827";
         g.beginPath();
-        g.arc(wx + w * 0.07, wy + l * 0.115, 1.5, 0, Math.PI * 2);
+        g.arc(centerX, centerY, 1.5, 0, Math.PI * 2);
         g.fill();
       };
 
@@ -185,6 +203,37 @@ export function carSprite(kind: CarKind | "player", color: string): Sprite {
       drawWheel(cx + w * 0.39, y + l * 0.25);
       drawWheel(cx - w * 0.53, y + l * 0.68);
       drawWheel(cx + w * 0.39, y + l * 0.68);
+
+      // Custom rear spoiler
+      if (spoilerStyle !== "normal") {
+        g.save();
+        g.fillStyle = "#111827";
+        g.strokeStyle = spoilerStyle === "gt" ? "#fbbf24" : "#94a3b8";
+        g.lineWidth = 2;
+
+        const wingY = y + l * 0.15;
+        const wingW = spoilerStyle === "gt" ? w * 0.76 : w * 0.62;
+
+        g.fillRect(cx - wingW * 0.38, wingY + 3, 3, 8);
+        g.fillRect(cx + wingW * 0.34, wingY + 3, 3, 8);
+
+        if (spoilerStyle === "gt") {
+          g.fillRect(cx - wingW * 0.5, wingY, wingW, 5);
+          g.strokeRect(cx - wingW * 0.5, wingY, wingW, 5);
+          g.fillRect(cx - wingW * 0.5, wingY - 3, 4, 9);
+          g.fillRect(cx + wingW * 0.46, wingY - 3, 4, 9);
+        } else {
+          g.beginPath();
+          g.moveTo(cx - wingW * 0.5, wingY + 2);
+          g.lineTo(cx + wingW * 0.5, wingY + 2);
+          g.lineTo(cx + wingW * 0.42, wingY + 7);
+          g.lineTo(cx - wingW * 0.42, wingY + 7);
+          g.closePath();
+          g.fill();
+          g.stroke();
+        }
+        g.restore();
+      }
     } else {
       // Traffic car body
       g.fillStyle = color;
